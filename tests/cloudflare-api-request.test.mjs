@@ -45,6 +45,17 @@ test("a non-JSON error page becomes a CloudflareApiError", async () => {
 	await assert.rejects(api.getZone(env, "zone"), (error) => error instanceof api.CloudflareApiError && error.status === 502);
 });
 
+test("zone lookup errors explain token scope and format", async () => {
+	globalThis.fetch = async () => reply({ success: false, errors: [{ code: 9109, message: "Invalid access token" }], result: null }, { status: 403 });
+	await assert.rejects(api.findZoneByHostname(env, "aigiup.com"), (error) => {
+		assert.match(error.message, /raw API token value/);
+		assert.match(error.message, /Zone:Read/);
+		assert.match(error.message, /aigiup.com zone/);
+		assert.match(error.message, /Authorization: Bearer/);
+		return true;
+	});
+});
+
 test("requests carry a timeout signal", async () => {
 	let signal;
 	globalThis.fetch = async (_url, init) => {

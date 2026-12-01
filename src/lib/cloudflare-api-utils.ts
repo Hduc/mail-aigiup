@@ -60,7 +60,7 @@ export function getCloudflareAuthHint(errors: CfApiError[], path = "") {
 	);
 	if (!hasAuthError) return "";
 
-	return " Verify CF_TOKEN with `curl https://api.cloudflare.com/client/v4/user/tokens/verify -H \"Authorization: Bearer <token>\"`. Use the token secret value without `Bearer`, or use CF_API_KEY plus CF_EMAIL for a Global API Key.";
+	return " Check the CF_TOKEN Worker secret: it must be the raw API token value (without `Bearer`) and active in the correct Cloudflare account. Verify it with `curl https://api.cloudflare.com/client/v4/user/tokens/verify -H \"Authorization: Bearer <token>\"`. The token also needs Zone:Read permission and access to the aigiup.com zone. Alternatively, use CF_API_KEY plus CF_EMAIL for a Global API Key.";
 }
 
 export function getEmailWorkerName(env?: { CF_EMAIL_WORKER_NAME?: string }): string {
